@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="YearFlow" Language="1033" Version="1.0.0"
+           Manufacturer="heerbutong-code" UpgradeCode="DDE2791F-B20D-49FB-A8C5-D858835C1925">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of YearFlow is installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="WINBUILD">
+      <RegistrySearch Id="WindowsBuildNumber" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" Win64="yes" />
+    </Property>
+    <Condition Message="YearFlow requires 64-bit Windows 10 (1809) or later.">Installed OR (VersionNT64 AND WINBUILD &gt;= 17763)</Condition>
+    <Icon Id="AppIcon.exe" SourceFile="winres\yearflow.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.exe" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/heerbutong-code/YearFlow" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+          <Directory Id="INSTALLFOLDER" Name="YearFlow">
+            <Component Id="Clock" Guid="165495DA-7289-4EC4-8761-E75A5C73C12B" Win64="yes">
+              <File Id="YearFlowExe" Source="build\YearFlow.exe" />
+              <Shortcut Id="YearFlowStart" Directory="ProgramMenuFolder" Name="YearFlow" Target="[#YearFlowExe]" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.exe" />
+              <RegistryValue Root="HKCU" Key="Software\YearFlow" Name="Installed" Value="1" Type="integer" KeyPath="yes" />
+              <RemoveFolder Id="RemoveAppDir" On="uninstall" />
+            </Component>
+          </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+    </Directory>
+    <Feature Id="Main" Title="YearFlow" Level="1">
+      <ComponentRef Id="Clock" />
+    </Feature>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch YearFlow" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#YearFlowExe]" />
+    <CustomAction Id="LaunchYearFlow" BinaryKey="WixCA" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
+    <UI>
+      <UIRef Id="WixUI_InstallDir" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="100">NOT Installed AND NOT PATCH</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="100">NOT Installed AND NOT PATCH</Publish>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchYearFlow" Order="1">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed</Publish>
+    </UI>
+  </Product>
+</Wix>
