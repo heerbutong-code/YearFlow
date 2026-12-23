@@ -15,7 +15,30 @@
 - **安装版**　运行 `YearFlow-Setup-x64.msi`，仅为当前用户安装。完成后在开始菜单搜索 **YearFlow**。
 - **免安装版**　把 `YearFlow.exe` 放到喜欢的目录，双击即可运行。两个版本共用同一份设置。
 
-安装包和程序尚未签名，Windows 可能提示发布者未知。可在下载目录打开 PowerShell，运行 `Get-FileHash .\YearFlow-Setup-x64.msi -Algorithm SHA256`，将结果与发布页的 `SHA256SUMS.txt` 对照。
+**从 1.0 升级时**，请先右键托盘图标退出旧版，再运行新版 MSI 或替换免安装版 EXE。流年只运行一个实例，旧版未退出时，打开新版会把正在运行的旧时钟移回主屏。
+
+## 开机自启动
+
+右键点击时钟或托盘图标，勾选**开机自启动**。此功能默认关闭。开启后，流年会在当前用户的 Windows 启动文件夹中创建 `YearFlow - AutoStart.lnk`，下次登录时自动打开。再次点击即可取消，无需管理员权限。
+
+快捷方式指向当前打开的程序。移动免安装版后，请从新位置重新开启此选项。删除免安装版前请先关闭自启动。卸载安装版会移除共用的自启动快捷方式。如果登录后没有启动，请检查 Windows 的**设置 → 应用 → 启动**。
+
+## 验证下载文件
+
+从 v1.1.0 开始，EXE 和 MSI 均使用 `CN=heerbutong-code` 的**自签名证书**进行 Authenticode 签名。发布者身份未经第三方认证，Windows 仍可能显示“发布者未知”或提示根证书不受信任。安装程序不会更改系统的证书信任设置。
+
+可右键文件，在**属性 → 数字签名**中查看签名者。在 PowerShell 运行对应命令，将文件哈希与同一版本发布页的 `SHA256SUMS.txt` 对照。
+
+```powershell
+Get-FileHash .\YearFlow-Setup-x64.msi -Algorithm SHA256
+Get-FileHash .\YearFlow.exe -Algorithm SHA256
+```
+
+以下是 v1.1.0 签名证书的 SHA-256 指纹，和下载文件的哈希值不同。
+
+```text
+3C0B489A484909CFA254500512E43ACDB14FABF6BC25C6BB746AE7BC565C46FA
+```
 
 ## 使用
 
@@ -69,3 +92,5 @@
 ```
 
 可单独运行 `go test ./...` 验证测试。给构建脚本添加 `-Artwork` 参数可用窗口绘制代码重新生成图标和预览图。
+
+本地构建默认不签名。如需签名，可使用自己在 `Cert:\CurrentUser\My` 中的代码签名证书，添加参数 `-SigningThumbprint '<40 位十六进制证书指纹>'`。使用自签名测试证书时还需添加 `-AllowSelfSigned`。脚本先签署 EXE，再封装并签署 MSI。

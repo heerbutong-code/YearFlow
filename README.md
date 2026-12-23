@@ -15,7 +15,30 @@ YearFlow runs on **Windows 10 version 1809 or later and Windows 11, x64**. It us
 - **Installer** — Run `YearFlow-Setup-x64.msi` to install for your Windows account. Open **YearFlow** from Start.
 - **Portable** — Save `YearFlow.exe` wherever you like and run it directly. The two builds use the same settings.
 
-The files are unsigned. Windows may show an unknown publisher warning. To check a download, run `Get-FileHash .\YearFlow-Setup-x64.msi -Algorithm SHA256` in PowerShell and compare the result with `SHA256SUMS.txt` on the release page.
+**Upgrading from 1.0?** Quit the old clock from its tray menu first. Then run the new MSI or replace your portable EXE. Opening another copy while YearFlow is running brings the existing clock back to the primary display.
+
+## Start with Windows
+
+Right-click the clock or tray icon and select **Start with Windows**. It is off by default. Enabling it creates `YearFlow - AutoStart.lnk` in your Windows Startup folder for the next sign-in. Select the same item again to remove the shortcut. No administrator access is required.
+
+The shortcut points to the copy you opened. If you move the portable EXE, enable the option again from the new location. Turn it off before deleting the portable version. Uninstalling the MSI removes the shared startup shortcut. If startup is blocked, check **Settings → Apps → Startup** in Windows.
+
+## Check the download
+
+Starting with v1.1.0, both downloads carry a **self-signed** Authenticode signature with subject `CN=heerbutong-code`. This does not independently verify the publisher's identity. Windows may still show **Unknown publisher** or report an untrusted root. The installer makes no changes to your trusted certificates.
+
+Open **Properties → Digital Signatures** to view the signer. Run the following commands in PowerShell and compare the file hashes with `SHA256SUMS.txt` on the same release page.
+
+```powershell
+Get-FileHash .\YearFlow-Setup-x64.msi -Algorithm SHA256
+Get-FileHash .\YearFlow.exe -Algorithm SHA256
+```
+
+SHA-256 fingerprint of the v1.1.0 signing certificate (different from a file hash)
+
+```text
+3C0B489A484909CFA254500512E43ACDB14FABF6BC25C6BB746AE7BC565C46FA
+```
 
 ## Controls
 
@@ -69,3 +92,5 @@ To also build `build\YearFlow-Setup-x64.msi`, extract [WiX 3.14.1 binaries](http
 ```
 
 Use `go test ./...` to run the tests separately. Add `-Artwork` to the build script to regenerate the icon files and preview using the window renderer.
+
+Local builds are unsigned by default. For a signed build, add `-SigningThumbprint '<40-hex-digit thumbprint>'` using your own code-signing certificate in `Cert:\CurrentUser\My`. For a self-signed test certificate, also pass `-AllowSelfSigned`. The script signs the EXE before packaging, then signs the MSI.

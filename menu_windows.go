@@ -70,6 +70,7 @@ const (
 	lightCmd
 	soundCmd
 	throughCmd
+	startupCmd
 	homeCmd
 	quitCmd
 	planBase    = 20
@@ -116,6 +117,12 @@ func (a *application) menu() {
 	m.percentages(tr("不透明度", "Opacity"), opacityBase, opacities, a.cfg.Opacity)
 	m.separator()
 	m.check(throughCmd, tr("鼠标穿透", "Click through"), a.through)
+	startup, err := currentStartup()
+	var enabled bool
+	if err == nil {
+		enabled, _ = startup.enabled()
+	}
+	m.check(startupCmd, tr("开机自启动", "Start with Windows"), enabled)
 	m.item(0, homeCmd, tr("移回主屏", "Move to main display"))
 	m.item(0, quitCmd, tr("退出流年", "Quit YearFlow"))
 	pos := cursorPos()
@@ -142,6 +149,9 @@ func (a *application) command(id uintptr) {
 		a.cfg.Light = !a.cfg.Light
 	case soundCmd:
 		a.cfg.Mute = !a.cfg.Mute
+	case startupCmd:
+		a.toggleStartup()
+		return
 	case throughCmd:
 		a.setThrough(!a.through)
 		if a.through {

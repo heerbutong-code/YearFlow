@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="YearFlow" Language="1033" Version="1.0.0"
+  <Product Id="*" Name="YearFlow" Language="1033" Version="1.1.0"
            Manufacturer="heerbutong-code" UpgradeCode="DDE2791F-B20D-49FB-A8C5-D858835C1925">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of YearFlow is installed." />
     <MediaTemplate EmbedCab="yes" />
+    <!-- Only clean up a login shortcut on explicit removal, never on upgrade. -->
+    <SetProperty Id="StartupCleanupDir" Value="[StartupFolder]" Before="RemoveFiles" Sequence="execute">REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE</SetProperty>
     <Property Id="WINBUILD">
       <RegistrySearch Id="WindowsBuildNumber" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" Win64="yes" />
     </Property>
@@ -20,10 +22,12 @@
               <Shortcut Id="YearFlowStart" Directory="ProgramMenuFolder" Name="YearFlow" Target="[#YearFlowExe]" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.exe" />
               <RegistryValue Root="HKCU" Key="Software\YearFlow" Name="Installed" Value="1" Type="integer" KeyPath="yes" />
               <RemoveFolder Id="RemoveAppDir" On="uninstall" />
+              <RemoveFile Id="LoginShortcut" Property="StartupCleanupDir" Name="YearFlow - AutoStart.lnk" On="uninstall" />
             </Component>
           </Directory>
       </Directory>
       <Directory Id="ProgramMenuFolder" />
+      <Directory Id="StartupFolder" />
     </Directory>
     <Feature Id="Main" Title="YearFlow" Level="1">
       <ComponentRef Id="Clock" />
